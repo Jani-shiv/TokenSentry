@@ -4,7 +4,7 @@
 
 ---
 
-## 🚀 Quick Start
+## 🚀 Quick Start FROM HERE
 
 ```bash
 # Install with all skills
