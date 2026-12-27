@@ -42,10 +42,13 @@ class TiktokenTokenizer(BaseTokenizer):
         encoder = self._get_encoder()  # type: ignore[assignment]
         return len(encoder.encode(text))  # type: ignore[no-untyped-call]
 
+    @staticmethod
     def get_model_encoding(model: str) -> str:
         """Map model name to tiktoken encoding."""
         model_lower = model.lower()
-        gpt4_models = ["gpt-4", "gpt-3.5-turbo", "gpt-4o", "gpt-4-turbo"]
+        if "gpt-4o" in model_lower or model_lower.startswith(("o1", "o3", "o4")):
+            return "o200k_base"
+        gpt4_models = ["gpt-4", "gpt-3.5-turbo"]
         if any(m in model_lower for m in gpt4_models):
             return "cl100k_base"
         davinci_models = ["text-davinci", "text-curie", "text-babbage", "text-ada", "code-davinci"]
@@ -64,7 +67,7 @@ for enc in ["cl100k_base", "p50k_base", "r50k_base", "o200k_base", "gpt2"]:
 # Register model aliases
 model_encodings = {
     "gpt-4": "cl100k_base",
-    "gpt-4o": "cl100k_base",
+    "gpt-4o": "o200k_base",
     "gpt-4-turbo": "cl100k_base",
     "gpt-3.5-turbo": "cl100k_base",
     "text-davinci-003": "p50k_base",

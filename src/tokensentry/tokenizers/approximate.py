@@ -1,8 +1,9 @@
-class CharacterEstimateTokenizer:
-    """Rough character heuristic; never claim this is an exact model token count."""
+"""Approximate tokenizer (character heuristic).
 
-    name = "character-estimate"
-    count_kind = "estimate"
+Single source of truth lives in registry.py; re-exported here so existing
+imports keep working and both names are the same class.
+"""
 
-    def count(self, text: str) -> int:
-        return 0 if not text else max(1, (len(text) + 3) // 4)
+from tokensentry.tokenizers.registry import CharacterEstimateTokenizer
+
+__all__ = ["CharacterEstimateTokenizer"]
