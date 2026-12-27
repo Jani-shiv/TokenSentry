@@ -107,7 +107,7 @@ class PromptEvaluatorSkill(BaseSkill):
         scores["clarity"] = max(0.0, 1.0 - ambiguity_count * 0.1)
 
         # Completeness: has role, context, task, constraints, output, examples
-        prompt_lower = analysis.prompt.lower() if hasattr(analysis, 'prompt') else ""
+        prompt_lower = analysis.prompt.lower() if hasattr(analysis, "prompt") else ""
         components = {
             "role": any(w in prompt_lower for w in ["act as", "role", "you are", "as a", "persona"]),
             "context": any(w in prompt_lower for w in ["context", "background", "given", "provided", "assume"]),
@@ -142,41 +142,49 @@ class PromptEvaluatorSkill(BaseSkill):
         cases = []
 
         # Test case: valid input
-        cases.append({
-            "name": "valid_input",
-            "description": "Standard valid input should produce expected output format",
-            "input_type": "standard",
-            "expected": "Valid output matching format requirements",
-        })
+        cases.append(
+            {
+                "name": "valid_input",
+                "description": "Standard valid input should produce expected output format",
+                "input_type": "standard",
+                "expected": "Valid output matching format requirements",
+            }
+        )
 
         # Test case: edge cases from requirements
         for req in analysis.requirements:
             if req.type == "value" and req.exact_value:
-                cases.append({
-                    "name": f"boundary_{req.exact_value}",
-                    "description": f"Test boundary at {req.exact_value}",
-                    "input_type": "boundary",
-                    "expected": "Handles boundary correctly",
-                })
+                cases.append(
+                    {
+                        "name": f"boundary_{req.exact_value}",
+                        "description": f"Test boundary at {req.exact_value}",
+                        "input_type": "boundary",
+                        "expected": "Handles boundary correctly",
+                    }
+                )
 
         # Test case: negative constraints
         neg_reqs = [r for r in analysis.requirements if r.type == "negative"]
         if neg_reqs:
-            cases.append({
-                "name": "negative_constraint_violation",
-                "description": "Input violating negative constraints should be rejected",
-                "input_type": "invalid",
-                "expected": "Rejection or error handling",
-            })
+            cases.append(
+                {
+                    "name": "negative_constraint_violation",
+                    "description": "Input violating negative constraints should be rejected",
+                    "input_type": "invalid",
+                    "expected": "Rejection or error handling",
+                }
+            )
 
         # Test case: missing required info
         if any(r.type == "positive" for r in analysis.requirements):
-            cases.append({
-                "name": "missing_required_info",
-                "description": "Input missing required information",
-                "input_type": "incomplete",
-                "expected": "Request for missing information",
-            })
+            cases.append(
+                {
+                    "name": "missing_required_info",
+                    "description": "Input missing required information",
+                    "input_type": "incomplete",
+                    "expected": "Request for missing information",
+                }
+            )
 
         return cases
 

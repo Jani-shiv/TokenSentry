@@ -32,10 +32,7 @@ class TiktokenTokenizer(BaseTokenizer):
 
                 self._encoder = tiktoken.get_encoding(self.encoding_name)
             except ImportError as e:
-                raise ImportError(
-                    "tiktoken not installed. "
-                    "Install with: pip install tokensentry[openai-tokenizer]"
-                ) from e
+                raise ImportError("tiktoken not installed. Install with: pip install tokensentry[openai-tokenizer]") from e
         return self._encoder
 
     def count(self, text: str) -> int:

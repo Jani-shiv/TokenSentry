@@ -69,13 +69,15 @@ class PromptSecurityAuditorSkill(BaseSkill):
 
             # Extract security findings
             security_codes = (
-                "SECURITY_", "PROMPT_INJECTION", "SECRET_", "UNSAFE_",
-                "DATA_LEAKAGE", "PRIVILEGE_", "BOUNDARY_",
+                "SECURITY_",
+                "PROMPT_INJECTION",
+                "SECRET_",
+                "UNSAFE_",
+                "DATA_LEAKAGE",
+                "PRIVILEGE_",
+                "BOUNDARY_",
             )
-            security_findings = [
-                f for f in analysis.findings
-                if any(f.code.startswith(prefix) for prefix in security_codes)
-            ]
+            security_findings = [f for f in analysis.findings if any(f.code.startswith(prefix) for prefix in security_codes)]
 
             # Categorize findings
             categories = {

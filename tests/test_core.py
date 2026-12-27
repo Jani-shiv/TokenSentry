@@ -1,6 +1,5 @@
 """Tests for core TokenSentry functionality."""
 
-
 from tokensentry.core.analyzer import analyze_prompt
 from tokensentry.core.optimizer import optimize_prompt
 from tokensentry.core.validator import validate_prompt
@@ -108,6 +107,7 @@ def test_severity_levels() -> None:
 # ============================================================================
 # NEW VALIDATION MODULE TESTS
 # ============================================================================
+
 
 def test_detect_output_format() -> None:
     assert detect_output_format("Return JSON output") == "json"
@@ -253,6 +253,7 @@ def test_validate_prompt_enhanced() -> None:
     optimized = "Use JSON format."
 
     from tokensentry.validation import validate_prompt_enhanced
+
     checks = validate_prompt_enhanced(original, optimized)
 
     assert len(checks) > 0

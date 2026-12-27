@@ -128,9 +128,7 @@ def optimize_prompt(
     )
 
 
-def _calculate_token_deltas(
-    ctx: _OptimizationContext, original: str, tokenizer: Any
-) -> None:
+def _calculate_token_deltas(ctx: _OptimizationContext, original: str, tokenizer: Any) -> None:
     """Calculate token delta for each transformation by replaying."""
     for t in ctx.transformations:
         # We can't easily replay, so estimate from the original/optimized in transform
@@ -169,11 +167,7 @@ def _find_technical_literals(prompt: str) -> list[TechnicalLiteral]:
                         type=lit_type,  # type: ignore[arg-type]
                         value=value,
                         line_range=(i + 1, i + 1),
-                        preservation_priority=(
-                            10
-                            if lit_type in ("command", "url", "file_path", "json", "yaml")
-                            else 6
-                        ),
+                        preservation_priority=(10 if lit_type in ("command", "url", "file_path", "json", "yaml") else 6),
                     )
                 )
 
@@ -201,6 +195,7 @@ def _is_protected(line: str, technical_literals: list[TechnicalLiteral], line_nu
 # ============================================================================
 # CONSERVATIVE TRANSFORMATIONS
 # ============================================================================
+
 
 def _trim_trailing_whitespace(ctx: _OptimizationContext) -> None:
     """Trim trailing whitespace from each line."""
@@ -289,6 +284,7 @@ def _trim_outer_blank_lines(ctx: _OptimizationContext) -> None:
 # ============================================================================
 # BALANCED TRANSFORMATIONS
 # ============================================================================
+
 
 def _consolidate_repeated_phrases(ctx: _OptimizationContext) -> None:
     """Consolidate repeated phrases within sentences."""
@@ -412,9 +408,7 @@ def _consolidate_similar_instructions(ctx: _OptimizationContext) -> None:
         )
 
 
-def _consolidate_instructions_text(
-    text: str, technical_literals: list[TechnicalLiteral]
-) -> str:
+def _consolidate_instructions_text(text: str, technical_literals: list[TechnicalLiteral]) -> str:
     """Consolidate adjacent similar instructions."""
     lines = text.splitlines()
     if len(lines) < 2:
@@ -432,10 +426,7 @@ def _consolidate_instructions_text(
             if current_words and next_words:
                 if current_words[0].lower() == next_words[0].lower() and len(current_words) > 2:
                     # Check if not protected
-                    if not any(
-                        lit.value in current or lit.value in next_line
-                        for lit in technical_literals
-                    ):
+                    if not any(lit.value in current or lit.value in next_line for lit in technical_literals):
                         # Merge: keep the more complete one
                         if len(next_line) > len(current):
                             result.append(next_line)
@@ -452,6 +443,7 @@ def _consolidate_instructions_text(
 # ============================================================================
 # AGGRESSIVE TRANSFORMATIONS
 # ============================================================================
+
 
 def _remove_filler_sentences(ctx: _OptimizationContext) -> None:
     """Remove low-value filler sentences."""
@@ -472,9 +464,7 @@ def _remove_filler_sentences(ctx: _OptimizationContext) -> None:
         ctx.warnings.append("Aggressive mode removed sentences deemed low-value. Review carefully.")
 
 
-def _remove_filler_text(
-    text: str, technical_literals: list[TechnicalLiteral]
-) -> str:
+def _remove_filler_text(text: str, technical_literals: list[TechnicalLiteral]) -> str:
     """Remove low-value filler sentences."""
     filler_patterns = [
         r"^\s*Please\s+(?:note|be aware|remember|understand)\s+that\s+",
@@ -526,9 +516,7 @@ def _compress_explanations(ctx: _OptimizationContext) -> None:
         )
 
 
-def _compress_explanations_text(
-    text: str, technical_literals: list[TechnicalLiteral]
-) -> str:
+def _compress_explanations_text(text: str, technical_literals: list[TechnicalLiteral]) -> str:
     """Compress verbose explanations."""
     lines = text.splitlines()
     result = []
@@ -606,8 +594,15 @@ def _reorganize_sections_text(text: str) -> str:
     other_lines = []
 
     constraint_keywords = [
-        "must not", "never", "do not", "don't", "avoid",
-        "prohibited", "forbidden", "constraint:", "requirement:",
+        "must not",
+        "never",
+        "do not",
+        "don't",
+        "avoid",
+        "prohibited",
+        "forbidden",
+        "constraint:",
+        "requirement:",
     ]
     for line in lines:
         stripped = line.strip().lower()

@@ -110,14 +110,16 @@ class StructuredOutputSkill(BaseSkill):
 
         if schema and "properties" in schema:
             for name, props in schema["properties"].items():
-                fields.append({
-                    "name": name,
-                    "type": props.get("type"),
-                    "required": name in schema.get("required", []),
-                    "description": props.get("description"),
-                    "enum": props.get("enum"),
-                    "default": props.get("default"),
-                })
+                fields.append(
+                    {
+                        "name": name,
+                        "type": props.get("type"),
+                        "required": name in schema.get("required", []),
+                        "description": props.get("description"),
+                        "enum": props.get("enum"),
+                        "default": props.get("default"),
+                    }
+                )
 
         # Also check requirements from prompt
         for req in analysis.requirements:
@@ -131,7 +133,7 @@ class StructuredOutputSkill(BaseSkill):
         """Analyze format constraints from prompt."""
         constraints = []
 
-        prompt_lower = analysis.prompt.lower() if hasattr(analysis, 'prompt') else ""
+        prompt_lower = analysis.prompt.lower() if hasattr(analysis, "prompt") else ""
 
         if "json" in prompt_lower:
             constraints.append({"format": "json", "strict": "strict" in prompt_lower})

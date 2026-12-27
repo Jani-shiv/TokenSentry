@@ -33,12 +33,14 @@ class StructureAnalyzer(BaseAnalyzer):
         findings: list[Any] = []
 
         if not sections:
-            findings.append(self._make_finding(
-                "NO_SECTIONS",
-                "info",
-                "No sections detected in prompt",
-                "Consider adding structure with headings or sections",
-            ))
+            findings.append(
+                self._make_finding(
+                    "NO_SECTIONS",
+                    "info",
+                    "No sections detected in prompt",
+                    "Consider adding structure with headings or sections",
+                )
+            )
             return findings
 
         # Check for heading hierarchy
@@ -50,23 +52,27 @@ class StructureAnalyzer(BaseAnalyzer):
         code_fences = [s for s in sections if s.type == "code_fence"]
         for fence in code_fences:
             if not fence.language:
-                findings.append(self._make_finding(
-                    "CODE_FENCE_NO_LANGUAGE",
-                    "info",
-                    f"Code fence at line {fence.start_line} has no language specified",
-                    "Add language hint for syntax highlighting (e.g., ```python)",
-                    (fence.start_line, fence.end_line),
-                ))
+                findings.append(
+                    self._make_finding(
+                        "CODE_FENCE_NO_LANGUAGE",
+                        "info",
+                        f"Code fence at line {fence.start_line} has no language specified",
+                        "Add language hint for syntax highlighting (e.g., ```python)",
+                        (fence.start_line, fence.end_line),
+                    )
+                )
 
         # Check for tables
         tables = [s for s in sections if s.type == "table"]
         if tables:
-            findings.append(self._make_finding(
-                "TABLES_DETECTED",
-                "info",
-                f"Found {len(tables)} table(s) in prompt",
-                "Tables are token-intensive; consider if all are necessary",
-            ))
+            findings.append(
+                self._make_finding(
+                    "TABLES_DETECTED",
+                    "info",
+                    f"Found {len(tables)} table(s) in prompt",
+                    "Tables are token-intensive; consider if all are necessary",
+                )
+            )
 
         # Check section balance
         findings.extend(self._check_section_balance(sections))
@@ -81,13 +87,15 @@ class StructureAnalyzer(BaseAnalyzer):
         for h in headings:
             level = h.level or 1
             if prev_level > 0 and level > prev_level + 1:
-                findings.append(self._make_finding(
-                    "HEADING_LEVEL_SKIP",
-                    "warning",
-                    f"Heading level jumps from H{prev_level} to H{level}",
-                    "Use sequential heading levels for better structure",
-                    (h.start_line, h.end_line),
-                ))
+                findings.append(
+                    self._make_finding(
+                        "HEADING_LEVEL_SKIP",
+                        "warning",
+                        f"Heading level jumps from H{prev_level} to H{level}",
+                        "Use sequential heading levels for better structure",
+                        (h.start_line, h.end_line),
+                    )
+                )
             prev_level = level
 
         return findings
@@ -104,32 +112,32 @@ class StructureAnalyzer(BaseAnalyzer):
         # Warn if too many paragraphs without structure
         para_count = type_counts.get("paragraph", 0)
         if para_count > 10 and type_counts.get("heading", 0) == 0:
-            findings.append(self._make_finding(
-                "MANY_PARAGRAPHS_NO_HEADINGS",
-                "info",
-                f"Found {para_count} paragraphs but no headings",
-                "Consider adding headings to organize content",
-            ))
+            findings.append(
+                self._make_finding(
+                    "MANY_PARAGRAPHS_NO_HEADINGS",
+                    "info",
+                    f"Found {para_count} paragraphs but no headings",
+                    "Consider adding headings to organize content",
+                )
+            )
 
         # Warn if very long single section
         for s in sections:
             content_lines = s.content.count("\n")
             if content_lines > 50 and s.type == "paragraph":
-                findings.append(self._make_finding(
-                    "VERY_LONG_PARAGRAPH",
-                    "info",
-                    (
-                        f"Paragraph section at lines "
-                        f"{s.start_line}-{s.end_line} has {content_lines} lines"
-                    ),
-                    "Consider breaking into smaller sections",
-                    (s.start_line, s.end_line),
-                ))
+                findings.append(
+                    self._make_finding(
+                        "VERY_LONG_PARAGRAPH",
+                        "info",
+                        (f"Paragraph section at lines {s.start_line}-{s.end_line} has {content_lines} lines"),
+                        "Consider breaking into smaller sections",
+                        (s.start_line, s.end_line),
+                    )
+                )
 
         return findings
 
-    def _make_finding(self, code: str, severity: str, message: str,
-                      suggestion: str, location: tuple[int, int] | None = None) -> Any:
+    def _make_finding(self, code: str, severity: str, message: str, suggestion: str, location: tuple[int, int] | None = None) -> Any:
         return Finding(
             code=code,
             severity=Severity(severity),

@@ -67,6 +67,7 @@ class SkillValidator:
     def _is_valid_version(self, version: str) -> bool:
         """Check if version follows semver."""
         import re
+
         semver_pattern = r"^\d+\.\d+\.\d+(-[a-zA-Z0-9.-]+)?(\+[a-zA-Z0-9.-]+)?$"
         return bool(re.match(semver_pattern, version))
 

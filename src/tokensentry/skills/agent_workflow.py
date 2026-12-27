@@ -109,32 +109,38 @@ class AgentWorkflowSkill(BaseSkill):
         steps = []
 
         # Look for numbered steps or explicit workflow language
-        lines = analysis.prompt.splitlines() if hasattr(analysis, 'prompt') else []
+        lines = analysis.prompt.splitlines() if hasattr(analysis, "prompt") else []
         for i, line in enumerate(lines):
             stripped = line.strip()
             # Numbered steps
             if stripped and (stripped[0].isdigit() and stripped[1:3] in (". ", ") ")):
-                steps.append({
-                    "index": len(steps) + 1,
-                    "description": stripped,
-                    "line": i + 1,
-                })
+                steps.append(
+                    {
+                        "index": len(steps) + 1,
+                        "description": stripped,
+                        "line": i + 1,
+                    }
+                )
             # Explicit step markers
             elif any(kw in stripped.lower() for kw in ["step ", "phase ", "stage ", "then ", "next "]):
-                steps.append({
-                    "index": len(steps) + 1,
-                    "description": stripped,
-                    "line": i + 1,
-                })
+                steps.append(
+                    {
+                        "index": len(steps) + 1,
+                        "description": stripped,
+                        "line": i + 1,
+                    }
+                )
 
         # Also check requirements for workflow-like instructions
         for req in analysis.requirements:
             if req.type == "positive" and any(kw in req.text.lower() for kw in ["step", "phase", "then", "after", "before"]):
-                steps.append({
-                    "index": len(steps) + 1,
-                    "description": req.text,
-                    "source": "requirement",
-                })
+                steps.append(
+                    {
+                        "index": len(steps) + 1,
+                        "description": req.text,
+                        "source": "requirement",
+                    }
+                )
 
         return steps
 
@@ -144,19 +150,23 @@ class AgentWorkflowSkill(BaseSkill):
 
         for literal in analysis.technical_literals:
             if literal.type == "command":
-                tools.append({
-                    "command": literal.value,
-                    "context": literal.context,
-                    "line": literal.line_range[0] if literal.line_range else None,
-                })
+                tools.append(
+                    {
+                        "command": literal.value,
+                        "context": literal.context,
+                        "line": literal.line_range[0] if literal.line_range else None,
+                    }
+                )
 
         # Also check for tool mentions in requirements
         for req in analysis.requirements:
             if "tool" in req.text.lower() or "function" in req.text.lower() or "api" in req.text.lower():
-                tools.append({
-                    "description": req.text,
-                    "source": "requirement",
-                })
+                tools.append(
+                    {
+                        "description": req.text,
+                        "source": "requirement",
+                    }
+                )
 
         return tools
 
@@ -168,11 +178,13 @@ class AgentWorkflowSkill(BaseSkill):
             desc = step.get("description", "").lower()
             # Look for references to previous steps
             if any(kw in desc for kw in ["previous", "above", "before", "after", "then", "result", "output"]):
-                deps.append({
-                    "step": i + 1,
-                    "depends_on": "previous" if i > 0 else None,
-                    "type": "sequential",
-                })
+                deps.append(
+                    {
+                        "step": i + 1,
+                        "depends_on": "previous" if i > 0 else None,
+                        "type": "sequential",
+                    }
+                )
 
         return deps
 
@@ -180,7 +192,7 @@ class AgentWorkflowSkill(BaseSkill):
         """Analyze state/memory requirements."""
         state = []
 
-        prompt_lower = analysis.prompt.lower() if hasattr(analysis, 'prompt') else ""
+        prompt_lower = analysis.prompt.lower() if hasattr(analysis, "prompt") else ""
 
         if "remember" in prompt_lower or "memory" in prompt_lower or "context" in prompt_lower:
             state.append({"type": "memory", "description": "Prompt references memory/remembering"})
@@ -197,7 +209,7 @@ class AgentWorkflowSkill(BaseSkill):
         """Check for error handling instructions."""
         error_handling = []
 
-        prompt_lower = analysis.prompt.lower() if hasattr(analysis, 'prompt') else ""
+        prompt_lower = analysis.prompt.lower() if hasattr(analysis, "prompt") else ""
 
         error_keywords = ["error", "exception", "fail", "retry", "catch", "handle", "fallback"]
         for kw in error_keywords:
@@ -210,7 +222,7 @@ class AgentWorkflowSkill(BaseSkill):
         """Verify completion criteria are defined."""
         criteria = []
 
-        prompt_lower = analysis.prompt.lower() if hasattr(analysis, 'prompt') else ""
+        prompt_lower = analysis.prompt.lower() if hasattr(analysis, "prompt") else ""
 
         completion_keywords = ["done", "complete", "finish", "final", "result", "output", "return"]
         for kw in completion_keywords:

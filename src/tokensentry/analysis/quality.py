@@ -26,33 +26,35 @@ class QualityAnalyzer(BaseAnalyzer):
 
         # Report scores
         findings: list[Finding] = []
-        findings.append(Finding(
-            code="QUALITY_SCORES",
-            severity=Severity.INFO,
-            message="Prompt quality scores computed",
-            evidence=(
-                f"Clarity: {scores['clarity']:.2f}, "
-                f"Completeness: {scores['completeness']:.2f}, "
-                f"Structure: {scores['structure']:.2f}, "
-                f"Conciseness: {scores['conciseness']:.2f}, "
-                f"Actionability: {scores['actionability']:.2f}, "
-                f"Overall: {scores['overall']:.2f}"
-            ),
-            suggestion="Scores range 0-1; aim for >0.7 in each dimension",
-        ))
+        findings.append(
+            Finding(
+                code="QUALITY_SCORES",
+                severity=Severity.INFO,
+                message="Prompt quality scores computed",
+                evidence=(
+                    f"Clarity: {scores['clarity']:.2f}, "
+                    f"Completeness: {scores['completeness']:.2f}, "
+                    f"Structure: {scores['structure']:.2f}, "
+                    f"Conciseness: {scores['conciseness']:.2f}, "
+                    f"Actionability: {scores['actionability']:.2f}, "
+                    f"Overall: {scores['overall']:.2f}"
+                ),
+                suggestion="Scores range 0-1; aim for >0.7 in each dimension",
+            )
+        )
 
         # Flag low scores
         for dimension, score in scores.items():
             if dimension != "overall" and score < 0.4:
-                findings.append(Finding(
-                    code=f"LOW_{dimension.upper()}",
-                    severity=Severity.WARNING,
-                    message=f"Low {dimension} score: {score:.2f}",
-                    evidence=self._get_dimension_evidence(
-                        dimension, prompt, sections, requirements
-                    ),
-                    suggestion=self._get_dimension_suggestion(dimension),
-                ))
+                findings.append(
+                    Finding(
+                        code=f"LOW_{dimension.upper()}",
+                        severity=Severity.WARNING,
+                        message=f"Low {dimension} score: {score:.2f}",
+                        evidence=self._get_dimension_evidence(dimension, prompt, sections, requirements),
+                        suggestion=self._get_dimension_suggestion(dimension),
+                    )
+                )
 
         return findings
 
@@ -152,10 +154,34 @@ class QualityAnalyzer(BaseAnalyzer):
     ) -> float:
         """Score based on explicit, actionable instructions."""
         action_verbs = [
-            "create", "write", "generate", "analyze", "explain", "list", "describe",
-            "compare", "implement", "build", "design", "develop", "produce", "output",
-            "return", "provide", "give", "show", "display", "format", "convert",
-            "transform", "extract", "parse", "validate", "check", "verify", "ensure",
+            "create",
+            "write",
+            "generate",
+            "analyze",
+            "explain",
+            "list",
+            "describe",
+            "compare",
+            "implement",
+            "build",
+            "design",
+            "develop",
+            "produce",
+            "output",
+            "return",
+            "provide",
+            "give",
+            "show",
+            "display",
+            "format",
+            "convert",
+            "transform",
+            "extract",
+            "parse",
+            "validate",
+            "check",
+            "verify",
+            "ensure",
         ]
 
         found_verbs = sum(1 for v in action_verbs if v in prompt_lower)
@@ -178,10 +204,7 @@ class QualityAnalyzer(BaseAnalyzer):
             "clarity": "Contains vague quantifiers, hedging, or underspecified conditions",
             "completeness": "Missing role, context, task, constraints, output format, or examples",
             "structure": "Lacks headings or has too few sections for content size",
-            "conciseness": (
-                f"Prompt is {'very long' if len(prompt) > 1000 else 'very short'} "
-                f"({len(prompt.split())} words)"
-            ),
+            "conciseness": (f"Prompt is {'very long' if len(prompt) > 1000 else 'very short'} ({len(prompt.split())} words)"),
             "actionability": "Few explicit action verbs or numbered steps",
         }
         return evidence.get(dimension, "Low score detected")

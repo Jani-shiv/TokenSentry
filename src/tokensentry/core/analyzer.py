@@ -60,12 +60,14 @@ def analyze_prompt(
 
     # Add basic findings (empty prompt, etc.)
     if not prompt.strip():
-        findings.append(Finding(
-            code="EMPTY_PROMPT",
-            severity=Severity.WARNING,
-            message="The prompt is empty or whitespace only.",
-            suggestion="Provide a prompt with instructions or context.",
-        ))
+        findings.append(
+            Finding(
+                code="EMPTY_PROMPT",
+                severity=Severity.WARNING,
+                message="The prompt is empty or whitespace only.",
+                suggestion="Provide a prompt with instructions or context.",
+            )
+        )
 
     # Compute quality scores from QualityAnalyzer findings
     quality_scores = _extract_quality_scores(findings)

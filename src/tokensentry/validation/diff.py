@@ -14,9 +14,7 @@ class ChangeClassifier:
     def __init__(self) -> None:
         self.changes: list[dict[str, Any]] = []
 
-    def classify(
-        self, original: str, optimized: str
-    ) -> list[dict[str, Any]]:
+    def classify(self, original: str, optimized: str) -> list[dict[str, Any]]:
         """Classify all changes between original and optimized."""
         self.changes = []
 
@@ -28,29 +26,35 @@ class ChangeClassifier:
         for tag, i1, i2, j1, j2 in matcher.get_opcodes():
             if tag == "equal":
                 for idx in range(i1, i2):
-                    self.changes.append({
-                        "type": "unchanged",
-                        "original_line": idx + 1,
-                        "optimized_line": j1 + (idx - i1) + 1,
-                        "content": orig_lines[idx],
-                        "status": PreservationStatus.EXACT,
-                    })
+                    self.changes.append(
+                        {
+                            "type": "unchanged",
+                            "original_line": idx + 1,
+                            "optimized_line": j1 + (idx - i1) + 1,
+                            "content": orig_lines[idx],
+                            "status": PreservationStatus.EXACT,
+                        }
+                    )
             elif tag == "delete":
                 for idx in range(i1, i2):
-                    self.changes.append({
-                        "type": "removed",
-                        "original_line": idx + 1,
-                        "content": orig_lines[idx],
-                        "status": PreservationStatus.MISSING,
-                    })
+                    self.changes.append(
+                        {
+                            "type": "removed",
+                            "original_line": idx + 1,
+                            "content": orig_lines[idx],
+                            "status": PreservationStatus.MISSING,
+                        }
+                    )
             elif tag == "insert":
                 for idx in range(j1, j2):
-                    self.changes.append({
-                        "type": "added",
-                        "optimized_line": idx + 1,
-                        "content": opt_lines[idx],
-                        "status": PreservationStatus.MODIFIED,
-                    })
+                    self.changes.append(
+                        {
+                            "type": "added",
+                            "optimized_line": idx + 1,
+                            "content": opt_lines[idx],
+                            "status": PreservationStatus.MODIFIED,
+                        }
+                    )
             elif tag == "replace":
                 # For replaced sections, compare each original line to the replacement
                 orig_segment = orig_lines[i1:i2]
@@ -70,32 +74,38 @@ class ChangeClassifier:
                         else:
                             status = PreservationStatus.MODIFIED
 
-                        self.changes.append({
-                            "type": "modified",
-                            "original_line": i1 + idx + 1,
-                            "optimized_line": j1 + idx + 1,
-                            "original_content": orig_line,
-                            "optimized_content": opt_line,
-                            "similarity": similarity,
-                            "status": status,
-                        })
+                        self.changes.append(
+                            {
+                                "type": "modified",
+                                "original_line": i1 + idx + 1,
+                                "optimized_line": j1 + idx + 1,
+                                "original_content": orig_line,
+                                "optimized_content": opt_line,
+                                "similarity": similarity,
+                                "status": status,
+                            }
+                        )
                     else:
                         # More original lines than optimized
-                        self.changes.append({
-                            "type": "removed",
-                            "original_line": i1 + idx + 1,
-                            "content": orig_line,
-                            "status": PreservationStatus.MISSING,
-                        })
+                        self.changes.append(
+                            {
+                                "type": "removed",
+                                "original_line": i1 + idx + 1,
+                                "content": orig_line,
+                                "status": PreservationStatus.MISSING,
+                            }
+                        )
 
                 # Handle extra optimized lines
                 for idx in range(len(orig_segment), len(opt_segment)):
-                    self.changes.append({
-                        "type": "added",
-                        "optimized_line": j1 + idx + 1,
-                        "content": opt_segment[idx],
-                        "status": PreservationStatus.MODIFIED,
-                    })
+                    self.changes.append(
+                        {
+                            "type": "added",
+                            "optimized_line": j1 + idx + 1,
+                            "content": opt_segment[idx],
+                            "status": PreservationStatus.MODIFIED,
+                        }
+                    )
 
         return self.changes
 

@@ -135,16 +135,18 @@ class FewShotOptimizerSkill(BaseSkill):
         from difflib import SequenceMatcher
 
         for i, p1 in enumerate(pairs):
-            for j, p2 in enumerate(pairs[i+1:], i+1):
+            for j, p2 in enumerate(pairs[i + 1 :], i + 1):
                 # Compare raw content
                 sim = SequenceMatcher(None, p1.get("raw", ""), p2.get("raw", "")).ratio()
                 if sim > 0.8:
-                    redundant.append({
-                        "example_1_index": i,
-                        "example_2_index": j,
-                        "similarity": round(sim, 2),
-                        "reason": "High content similarity",
-                    })
+                    redundant.append(
+                        {
+                            "example_1_index": i,
+                            "example_2_index": j,
+                            "similarity": round(sim, 2),
+                            "reason": "High content similarity",
+                        }
+                    )
         return redundant
 
     def _analyze_coverage(self, pairs: list[dict]) -> list[dict]:
@@ -195,11 +197,13 @@ class FewShotOptimizerSkill(BaseSkill):
         for i, p in enumerate(pairs):
             raw = p.get("raw", "").lower()
             if any(kw in raw for kw in ["error", "exception", "fail", "invalid", "empty", "null", "boundary", "edge", "limit", "max", "min"]):
-                edge_cases.append({
-                    "index": i,
-                    "reason": "Contains edge case keywords",
-                    "content": p.get("raw", "")[:200],
-                })
+                edge_cases.append(
+                    {
+                        "index": i,
+                        "reason": "Contains edge case keywords",
+                        "content": p.get("raw", "")[:200],
+                    }
+                )
 
         return edge_cases
 

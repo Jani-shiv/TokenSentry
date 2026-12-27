@@ -66,31 +66,36 @@ class TokenAuditorSkill(BaseSkill):
             for section in analysis.sections:
                 # Estimate tokens for each section
                 tokens = len(section.content) // 4  # Rough estimate
-                section_breakdown.append({
-                    "type": section.type,
-                    "title": section.title,
-                    "lines": section.end_line - section.start_line + 1,
-                    "estimated_tokens": tokens,
-                    "percentage": round(tokens / analysis.token_count * 100, 1) if analysis.token_count > 0 else 0,
-                })
+                section_breakdown.append(
+                    {
+                        "type": section.type,
+                        "title": section.title,
+                        "lines": section.end_line - section.start_line + 1,
+                        "estimated_tokens": tokens,
+                        "percentage": round(tokens / analysis.token_count * 100, 1) if analysis.token_count > 0 else 0,
+                    }
+                )
 
             # Find repeated sections
             repeated = []
             section_texts = [s.content.strip() for s in analysis.sections if s.content.strip()]
             from collections import Counter
+
             for text, count in Counter(section_texts).items():
                 if count > 1 and len(text) > 20:
-                    repeated.append({
-                        "content": text[:200],
-                        "count": count,
-                        "estimated_tokens": len(text) // 4,
-                    })
+                    repeated.append(
+                        {
+                            "content": text[:200],
+                            "count": count,
+                            "estimated_tokens": len(text) // 4,
+                        }
+                    )
 
             # Estimate savings
             savings = {
                 "conservative": max(0, analysis.token_count // 20),  # ~5%
-                "balanced": max(0, analysis.token_count // 10),      # ~10%
-                "aggressive": max(0, analysis.token_count // 5),     # ~20%
+                "balanced": max(0, analysis.token_count // 10),  # ~10%
+                "aggressive": max(0, analysis.token_count // 5),  # ~20%
             }
 
             output = {

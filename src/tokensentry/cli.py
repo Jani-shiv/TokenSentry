@@ -76,10 +76,7 @@ def _print_analysis_report(report: AnalysisReport, format_: str) -> None:
                 "error": "red",
                 "critical": "bold red",
             }.get(finding.severity.value, "white")
-            print(
-                f"  [{severity_color}]{finding.severity.value.upper()}[/{severity_color}] "
-                f"[bold]{finding.code}[/bold]: {finding.message}"
-            )
+            print(f"  [{severity_color}]{finding.severity.value.upper()}[/{severity_color}] [bold]{finding.code}[/bold]: {finding.message}")
             if finding.evidence:
                 print(f"    Evidence: {finding.evidence}")
             if finding.suggestion:
@@ -228,11 +225,7 @@ def _print_validation_report(report: ValidationReport, format_: str) -> None:
     status = "[green]PASS[/green]" if report.passed else "[red]REVIEW REQUIRED[/red]"
     print(
         Panel.fit(
-            f"{status}\n"
-            f"Preserved: {len(report.preserved_lines)} | "
-            f"Missing: {len(report.missing_lines)} | "
-            f"Modified: {len(report.modified_lines)} | "
-            f"Weakened: {len(report.weakened_negatives)}",
+            f"{status}\nPreserved: {len(report.preserved_lines)} | Missing: {len(report.missing_lines)} | Modified: {len(report.modified_lines)} | Weakened: {len(report.weakened_negatives)}",
             title="TokenSentry Validation",
         )
     )
@@ -298,15 +291,9 @@ def _print_validation_markdown(report: ValidationReport) -> None:
 
 @app.command()
 def analyze(
-    prompt_file: Annotated[
-        Path, typer.Argument(exists=True, readable=True, help="Prompt file to analyze")
-    ],
-    tokenizer: Annotated[
-        str | None, typer.Option("--tokenizer", "-t", help="Tokenizer to use")
-    ] = None,
-    format: Annotated[
-        str, typer.Option("--format", "-f", help="Output format: json, markdown, terminal")
-    ] = "terminal",
+    prompt_file: Annotated[Path, typer.Argument(exists=True, readable=True, help="Prompt file to analyze")],
+    tokenizer: Annotated[str | None, typer.Option("--tokenizer", "-t", help="Tokenizer to use")] = None,
+    format: Annotated[str, typer.Option("--format", "-f", help="Output format: json, markdown, terminal")] = "terminal",
 ) -> None:
     """Analyze a prompt file for structure, quality, and token usage."""
     content = _read_file(prompt_file)
@@ -316,21 +303,11 @@ def analyze(
 
 @app.command()
 def optimize(
-    prompt_file: Annotated[
-        Path, typer.Argument(exists=True, readable=True, help="Prompt file to optimize")
-    ],
-    output: Annotated[
-        Path, typer.Option("--output", "-o", help="Output file for optimized prompt")
-    ] = Path("optimized-prompt.md"),
-    tokenizer: Annotated[
-        str | None, typer.Option("--tokenizer", "-t", help="Tokenizer to use")
-    ] = None,
-    profile: Annotated[
-        OptimizationProfile, typer.Option("--profile", "-p", help="Optimization profile")
-    ] = OptimizationProfile.CONSERVATIVE,
-    format: Annotated[
-        str, typer.Option("--format", "-f", help="Output format: json, markdown, terminal")
-    ] = "terminal",
+    prompt_file: Annotated[Path, typer.Argument(exists=True, readable=True, help="Prompt file to optimize")],
+    output: Annotated[Path, typer.Option("--output", "-o", help="Output file for optimized prompt")] = Path("optimized-prompt.md"),
+    tokenizer: Annotated[str | None, typer.Option("--tokenizer", "-t", help="Tokenizer to use")] = None,
+    profile: Annotated[OptimizationProfile, typer.Option("--profile", "-p", help="Optimization profile")] = OptimizationProfile.CONSERVATIVE,
+    format: Annotated[str, typer.Option("--format", "-f", help="Output format: json, markdown, terminal")] = "terminal",
 ) -> None:
     """Optimize a prompt file with the specified profile."""
     content = _read_file(prompt_file)
@@ -352,18 +329,10 @@ def optimize(
 
 @app.command()
 def validate(
-    original_file: Annotated[
-        Path, typer.Argument(exists=True, readable=True, help="Original prompt file")
-    ],
-    optimized_file: Annotated[
-        Path, typer.Argument(exists=True, readable=True, help="Optimized prompt file")
-    ],
-    tokenizer: Annotated[
-        str | None, typer.Option("--tokenizer", "-t", help="Tokenizer to use")
-    ] = None,
-    format: Annotated[
-        str, typer.Option("--format", "-f", help="Output format: json, markdown, terminal")
-    ] = "terminal",
+    original_file: Annotated[Path, typer.Argument(exists=True, readable=True, help="Original prompt file")],
+    optimized_file: Annotated[Path, typer.Argument(exists=True, readable=True, help="Optimized prompt file")],
+    tokenizer: Annotated[str | None, typer.Option("--tokenizer", "-t", help="Tokenizer to use")] = None,
+    format: Annotated[str, typer.Option("--format", "-f", help="Output format: json, markdown, terminal")] = "terminal",
 ) -> None:
     """Validate an optimized prompt against the original."""
     original = _read_file(original_file)
