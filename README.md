@@ -96,10 +96,13 @@ from tokensentry.models import OptimizationProfile
 
 skill = OptimizerSkill()
 context = SkillContext(prompt="Your long prompt here...")
-result = skill.execute(context, config={
-    "profile": "balanced",  # conservative | balanced | aggressive
-    "tokenizer": "tiktoken:gpt-4"
-})
+result = skill.execute(
+    context,
+    config={
+        "profile": "balanced",  # conservative | balanced | aggressive
+        "tokenizer": "tiktoken:gpt-4",
+    },
+)
 
 print(f"Token reduction: {result.output.token_reduction_pct:.1f}%")
 print(f"Warnings: {result.output.warnings}")
@@ -110,10 +113,7 @@ print(f"Warnings: {result.output.warnings}")
 from tokensentry.skills.validator import ValidatorSkill
 
 skill = ValidatorSkill()
-context = SkillContext(
-    prompt="Original prompt...",
-    metadata={"original_prompt": "Original prompt...", "optimized_prompt": "Optimized prompt..."}
-)
+context = SkillContext(prompt="Original prompt...", metadata={"original_prompt": "Original prompt...", "optimized_prompt": "Optimized prompt..."})
 result = skill.execute(context)
 
 print(f"Passed: {result.output.passed}")
@@ -140,11 +140,7 @@ from tokensentry.skills.cost_analyst import CostAnalystSkill
 
 skill = CostAnalystSkill()
 context = SkillContext(prompt="Your prompt...")
-result = skill.execute(context, config={
-    "models": ["gpt-4o", "gpt-3.5-turbo", "claude-3-sonnet"],
-    "output_tokens_estimate": 500,
-    "requests_per_month": 10000
-})
+result = skill.execute(context, config={"models": ["gpt-4o", "gpt-3.5-turbo", "claude-3-sonnet"], "output_tokens_estimate": 500, "requests_per_month": 10000})
 
 for model, cost in result.output["monthly_cost_estimate"].items():
     print(f"{model}: ${cost['estimated_monthly_usd']:.2f}/month")
@@ -174,7 +170,7 @@ custom_plan = CompositionPlan(
         CompositionStep(skill_name="tokensentry-token-auditor", depends_on=["tokensentry-analyzer"]),
         CompositionStep(skill_name="tokensentry-optimizer", depends_on=["tokensentry-analyzer", "tokensentry-token-auditor"]),
         CompositionStep(skill_name="tokensentry-validator", depends_on=["tokensentry-optimizer"]),
-    ]
+    ],
 )
 
 context = SkillContext(prompt="Your prompt here...")
@@ -262,34 +258,17 @@ benchmarks:
 from langchain.tools import Tool
 from tokensentry import analyze_prompt, optimize_prompt, validate_prompt
 
-analyze_tool = Tool(
-    name="analyze_prompt",
-    func=lambda prompt: analyze_prompt(prompt).model_dump_json(),
-    description="Analyze prompt structure, quality, and tokens"
-)
+analyze_tool = Tool(name="analyze_prompt", func=lambda prompt: analyze_prompt(prompt).model_dump_json(), description="Analyze prompt structure, quality, and tokens")
 
-optimize_tool = Tool(
-    name="optimize_prompt",
-    func=lambda prompt, profile="balanced": optimize_prompt(prompt, profile=profile).model_dump_json(),
-    description="Optimize prompt with specified profile"
-)
+optimize_tool = Tool(name="optimize_prompt", func=lambda prompt, profile="balanced": optimize_prompt(prompt, profile=profile).model_dump_json(), description="Optimize prompt with specified profile")
 
-validate_tool = Tool(
-    name="validate_prompt",
-    func=lambda original, optimized: validate_prompt(original, optimized).model_dump_json(),
-    description="Validate optimized prompt against original"
-)
+validate_tool = Tool(name="validate_prompt", func=lambda original, optimized: validate_prompt(original, optimized).model_dump_json(), description="Validate optimized prompt against original")
 
 # Use in LangChain agent
 from langchain.agents import initialize_agent, AgentType
 from langchain.llms import OpenAI
 
-agent = initialize_agent(
-    tools=[analyze_tool, optimize_tool, validate_tool],
-    llm=OpenAI(temperature=0),
-    agent=AgentType.ZERO_SHOT_REACT_DESCRIPTION,
-    verbose=True
-)
+agent = initialize_agent(tools=[analyze_tool, optimize_tool, validate_tool], llm=OpenAI(temperature=0), agent=AgentType.ZERO_SHOT_REACT_DESCRIPTION, verbose=True)
 
 result = agent.run("Analyze and optimize this prompt: 'Write a Python function...'")
 ```
@@ -302,27 +281,33 @@ from tokensentry import analyze_prompt, optimize_prompt, validate_prompt
 
 app = FastAPI(title="TokenSentry API")
 
+
 class AnalyzeRequest(BaseModel):
     prompt: str
     tokenizer: str = "character-estimate"
+
 
 class OptimizeRequest(BaseModel):
     prompt: str
     profile: str = "balanced"
     tokenizer: str = "character-estimate"
 
+
 class ValidateRequest(BaseModel):
     original: str
     optimized: str
     tokenizer: str = "character-estimate"
 
+
 @app.post("/analyze")
 async def analyze(req: AnalyzeRequest):
     return analyze_prompt(req.prompt, tokenizer_name=req.tokenizer)
 
+
 @app.post("/optimize")
 async def optimize(req: OptimizeRequest):
     return optimize_prompt(req.prompt, profile=req.profile, tokenizer_name=req.tokenizer)
+
 
 @app.post("/validate")
 async def validate(req: ValidateRequest):
@@ -360,6 +345,7 @@ tokensentry benchmark report results.json --format json
 from tokensentry.skills.base import BaseSkill, SkillContext, SkillResult
 from tokensentry.models import SkillMetadata
 
+
 class MyCustomSkill(BaseSkill):
     metadata = SkillMetadata(
         name="tokensentry-my-skill",
@@ -371,20 +357,18 @@ class MyCustomSkill(BaseSkill):
         dependencies=["tokensentry-analyzer"],
         tags=["custom", "analysis"],
         entry_point="my_skill.py",
-        min_tokensentry_version="0.1.0"
+        min_tokensentry_version="0.1.0",
     )
 
     def execute(self, context: SkillContext) -> SkillResult:
         # Your custom logic here
         result = {"analysis": "custom result"}
-        return SkillResult(
-            skill_name=self.metadata.name,
-            success=True,
-            output=result
-        )
+        return SkillResult(skill_name=self.metadata.name, success=True, output=result)
+
 
 # Register
 from tokensentry.skills import registry
+
 registry.register(MyCustomSkill)
 ```
 
@@ -392,6 +376,7 @@ registry.register(MyCustomSkill)
 ```python
 from tokensentry.tokenizers.registry import BaseTokenizer, register_tokenizer
 from tokensentry.models import TokenCountKind
+
 
 class MyCustomTokenizer(BaseTokenizer):
     name = "my-custom-tokenizer"
@@ -412,6 +397,7 @@ class MyCustomTokenizer(BaseTokenizer):
         if not text:
             return 0
         return len(self._load().encode(text))
+
 
 # Register
 register_tokenizer("custom:my-tokenizer", lambda: MyCustomTokenizer("/path/to/model"))

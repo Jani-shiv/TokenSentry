@@ -1,0 +1,3 @@
+# Dependency review configuration
+# https://github.com/actions/dependency-review-action
+fail-on-severity: moderate
