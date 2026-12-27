@@ -7,13 +7,13 @@ Proposals, not release guarantees.
 - [x] Basic statistics and repeated-line detection
 - [x] Conservative whitespace optimizer
 - [x] Baseline exact-line validator
-- [ ] Cross-platform CI and stable JSON output
+- [x] Cross-platform CI (ubuntu/macos/windows) and JSON output
 
 ## v0.2.0 — Tokenizer support
-- [ ] tiktoken adapter
-- [ ] Hugging Face tokenizer adapter
-- [ ] SentencePiece adapter
-- [ ] Explicit model/encoding metadata and tests
+- [x] tiktoken adapter (encodings + model aliases, exact counts)
+- [x] Hugging Face tokenizer adapter
+- [x] SentencePiece adapter
+- [x] Explicit model/encoding metadata (TokenizerInfo) and tokenizer tests
 
 ## v0.3.0 — Prompt intelligence
 - [ ] Section parser and source offsets
