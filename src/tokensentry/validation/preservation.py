@@ -132,11 +132,7 @@ class PreservationValidator:
                             type=lit_type,  # type: ignore[arg-type]
                             value=value,
                             line_range=(i + 1, i + 1),
-                            preservation_priority=(
-                                10
-                                if lit_type in ("command", "url", "file_path", "json", "yaml")
-                                else 6
-                            ),
+                            preservation_priority=(10 if lit_type in ("command", "url", "file_path", "json", "yaml") else 6),
                         )
                     )
 
@@ -150,9 +146,7 @@ class PreservationValidator:
 
         return unique
 
-    def _check_requirements(
-        self, requirements: list[Requirement], optimized: str
-    ) -> None:
+    def _check_requirements(self, requirements: list[Requirement], optimized: str) -> None:
         """Check if requirements are preserved in optimized text."""
         optimized_lower = optimized.lower()
 
@@ -162,13 +156,15 @@ class PreservationValidator:
 
             # Exact match
             if req_text in optimized:
-                self.checks.append(ValidationCheck(
-                    requirement=req,
-                    status=PreservationStatus.EXACT,
-                    evidence=req_text,
-                    optimized_text=req_text,
-                    confidence=1.0,
-                ))
+                self.checks.append(
+                    ValidationCheck(
+                        requirement=req,
+                        status=PreservationStatus.EXACT,
+                        evidence=req_text,
+                        optimized_text=req_text,
+                        confidence=1.0,
+                    )
+                )
                 continue
 
             # Key terms extraction
@@ -190,20 +186,24 @@ class PreservationValidator:
                     status = PreservationStatus.MISSING
                     confidence = 0.9
 
-                self.checks.append(ValidationCheck(
-                    requirement=req,
-                    status=status,
-                    evidence=f"Key terms preserved: {matches}/{len(key_terms)}",
-                    confidence=confidence,
-                ))
+                self.checks.append(
+                    ValidationCheck(
+                        requirement=req,
+                        status=status,
+                        evidence=f"Key terms preserved: {matches}/{len(key_terms)}",
+                        confidence=confidence,
+                    )
+                )
 
                 if status == PreservationStatus.MISSING:
-                    self.checks.append(ValidationCheck(
-                        requirement=req,
-                        status=PreservationStatus.MISSING,
-                        evidence="Requirement not found in optimized prompt",
-                        confidence=0.9,
-                    ))
+                    self.checks.append(
+                        ValidationCheck(
+                            requirement=req,
+                            status=PreservationStatus.MISSING,
+                            evidence="Requirement not found in optimized prompt",
+                            confidence=0.9,
+                        )
+                    )
             else:
                 # No key terms extracted
                 if req.type == "negative":
@@ -212,31 +212,35 @@ class PreservationValidator:
                     opt_has_negation = any(term in optimized_lower for term in neg_terms)
 
                     if has_negation and not opt_has_negation:
-                        self.checks.append(ValidationCheck(
-                            requirement=req,
-                            status=PreservationStatus.WEAKENED,
-                            evidence="Negative constraint appears to be weakened or removed",
-                            confidence=0.8,
-                            notes="Negative instruction may have been dropped during optimization",
-                        ))
+                        self.checks.append(
+                            ValidationCheck(
+                                requirement=req,
+                                status=PreservationStatus.WEAKENED,
+                                evidence="Negative constraint appears to be weakened or removed",
+                                confidence=0.8,
+                                notes="Negative instruction may have been dropped during optimization",
+                            )
+                        )
                     else:
-                        self.checks.append(ValidationCheck(
+                        self.checks.append(
+                            ValidationCheck(
+                                requirement=req,
+                                status=PreservationStatus.MISSING,
+                                evidence="Negative requirement not found in optimized prompt",
+                                confidence=0.9,
+                            )
+                        )
+                else:
+                    self.checks.append(
+                        ValidationCheck(
                             requirement=req,
                             status=PreservationStatus.MISSING,
-                            evidence="Negative requirement not found in optimized prompt",
+                            evidence="Requirement not found in optimized prompt",
                             confidence=0.9,
-                        ))
-                else:
-                    self.checks.append(ValidationCheck(
-                        requirement=req,
-                        status=PreservationStatus.MISSING,
-                        evidence="Requirement not found in optimized prompt",
-                        confidence=0.9,
-                    ))
+                        )
+                    )
 
-    def _check_literals(
-        self, literals: list[TechnicalLiteral], optimized: str
-    ) -> None:
+    def _check_literals(self, literals: list[TechnicalLiteral], optimized: str) -> None:
         """Check if technical literals are preserved byte-for-byte."""
         for lit in literals:
             # Create a requirement-like object for the literal
@@ -247,13 +251,15 @@ class PreservationValidator:
             )
 
             if lit.value in optimized:
-                self.checks.append(ValidationCheck(
-                    requirement=req,
-                    status=PreservationStatus.EXACT,
-                    evidence=lit.value,
-                    optimized_text=lit.value,
-                    confidence=1.0,
-                ))
+                self.checks.append(
+                    ValidationCheck(
+                        requirement=req,
+                        status=PreservationStatus.EXACT,
+                        evidence=lit.value,
+                        optimized_text=lit.value,
+                        confidence=1.0,
+                    )
+                )
                 continue
 
             # For code/commands, check fuzzy match
@@ -261,30 +267,34 @@ class PreservationValidator:
                 matcher = difflib.SequenceMatcher(None, lit.value, optimized)
                 match = matcher.find_longest_match(0, len(lit.value), 0, len(optimized))
                 if match.size >= len(lit.value) * 0.8:
-                    self.checks.append(ValidationCheck(
-                        requirement=req,
-                        status=PreservationStatus.STRUCTURAL,
-                        evidence=f"Similar content found ({match.size}/{len(lit.value)} chars)",
-                        confidence=0.8,
-                    ))
+                    self.checks.append(
+                        ValidationCheck(
+                            requirement=req,
+                            status=PreservationStatus.STRUCTURAL,
+                            evidence=f"Similar content found ({match.size}/{len(lit.value)} chars)",
+                            confidence=0.8,
+                        )
+                    )
                 else:
-                    self.checks.append(ValidationCheck(
+                    self.checks.append(
+                        ValidationCheck(
+                            requirement=req,
+                            status=PreservationStatus.MISSING,
+                            evidence=f"Literal not found: {lit.value[:100]}",
+                            confidence=0.9,
+                        )
+                    )
+            else:
+                self.checks.append(
+                    ValidationCheck(
                         requirement=req,
                         status=PreservationStatus.MISSING,
                         evidence=f"Literal not found: {lit.value[:100]}",
                         confidence=0.9,
-                    ))
-            else:
-                self.checks.append(ValidationCheck(
-                    requirement=req,
-                    status=PreservationStatus.MISSING,
-                    evidence=f"Literal not found: {lit.value[:100]}",
-                    confidence=0.9,
-                ))
+                    )
+                )
 
-    def _check_negative_constraints(
-        self, original: str, optimized: str, requirements: list[Requirement]
-    ) -> None:
+    def _check_negative_constraints(self, original: str, optimized: str, requirements: list[Requirement]) -> None:
         """Specifically check negative constraint preservation."""
         original_lower = original.lower()
         optimized_lower = optimized.lower()
@@ -306,35 +316,38 @@ class PreservationValidator:
                 )
 
                 if matched_text.lower() in optimized_lower:
-                    self.checks.append(ValidationCheck(
-                        requirement=req,
-                        status=PreservationStatus.EXACT,
-                        evidence=matched_text,
-                        confidence=1.0,
-                    ))
+                    self.checks.append(
+                        ValidationCheck(
+                            requirement=req,
+                            status=PreservationStatus.EXACT,
+                            evidence=matched_text,
+                            confidence=1.0,
+                        )
+                    )
                 else:
                     # Check if key verb preserved but negation dropped
-                    verb_match = re.search(
-                        r"(?:not|never|don't|avoid|prohibited|forbidden)\s+(\w+)",
-                        matched_text
-                    )
+                    verb_match = re.search(r"(?:not|never|don't|avoid|prohibited|forbidden)\s+(\w+)", matched_text)
                     if verb_match:
                         verb = verb_match.group(1)
                         if verb in optimized_lower:
-                            self.checks.append(ValidationCheck(
-                                requirement=req,
-                                status=PreservationStatus.WEAKENED,
-                                evidence=f"Verb '{verb}' present but negation missing",
-                                confidence=0.85,
-                                notes="Negative constraint may have been weakened",
-                            ))
+                            self.checks.append(
+                                ValidationCheck(
+                                    requirement=req,
+                                    status=PreservationStatus.WEAKENED,
+                                    evidence=f"Verb '{verb}' present but negation missing",
+                                    confidence=0.85,
+                                    notes="Negative constraint may have been weakened",
+                                )
+                            )
                         else:
-                            self.checks.append(ValidationCheck(
-                                requirement=req,
-                                status=PreservationStatus.MISSING,
-                                evidence=f"Negative constraint completely missing: {matched_text}",
-                                confidence=0.9,
-                            ))
+                            self.checks.append(
+                                ValidationCheck(
+                                    requirement=req,
+                                    status=PreservationStatus.MISSING,
+                                    evidence=f"Negative constraint completely missing: {matched_text}",
+                                    confidence=0.9,
+                                )
+                            )
 
     def _check_output_schema(self, original: str, optimized: str) -> None:
         """Check output schema/structure preservation."""
@@ -346,12 +359,14 @@ class PreservationValidator:
                 type="schema",
                 is_critical=True,
             )
-            self.checks.append(ValidationCheck(
-                requirement=req,
-                status=PreservationStatus.MISSING,
-                evidence=str(error),
-                confidence=0.8,
-            ))
+            self.checks.append(
+                ValidationCheck(
+                    requirement=req,
+                    status=PreservationStatus.MISSING,
+                    evidence=str(error),
+                    confidence=0.8,
+                )
+            )
 
     def _compare_structure(self, original: str, optimized: str) -> None:
         """Line-by-line structural comparison."""
@@ -367,46 +382,93 @@ class PreservationValidator:
                         text=orig_lines[idx],
                         type="value",
                     )
-                    self.checks.append(ValidationCheck(
-                        requirement=req,
-                        status=PreservationStatus.EXACT,
-                        evidence=orig_lines[idx],
-                        confidence=1.0,
-                    ))
+                    self.checks.append(
+                        ValidationCheck(
+                            requirement=req,
+                            status=PreservationStatus.EXACT,
+                            evidence=orig_lines[idx],
+                            confidence=1.0,
+                        )
+                    )
             elif tag == "delete":
                 for idx in range(i1, i2):
                     req = Requirement(
                         text=orig_lines[idx],
                         type="value",
                     )
-                    self.checks.append(ValidationCheck(
-                        requirement=req,
-                        status=PreservationStatus.MISSING,
-                        evidence=orig_lines[idx],
-                        confidence=0.9,
-                    ))
+                    self.checks.append(
+                        ValidationCheck(
+                            requirement=req,
+                            status=PreservationStatus.MISSING,
+                            evidence=orig_lines[idx],
+                            confidence=0.9,
+                        )
+                    )
             elif tag == "replace":
                 for idx in range(i1, i2):
                     req = Requirement(
                         text=orig_lines[idx],
                         type="value",
                     )
-                    self.checks.append(ValidationCheck(
-                        requirement=req,
-                        status=PreservationStatus.MODIFIED,
-                        evidence=orig_lines[idx],
-                        optimized_text="\n".join(opt_lines[j1:j2]) if j1 < j2 else "",
-                        confidence=0.6,
-                    ))
+                    self.checks.append(
+                        ValidationCheck(
+                            requirement=req,
+                            status=PreservationStatus.MODIFIED,
+                            evidence=orig_lines[idx],
+                            optimized_text="\n".join(opt_lines[j1:j2]) if j1 < j2 else "",
+                            confidence=0.6,
+                        )
+                    )
 
     def _extract_key_terms(self, text: str) -> list[str]:
         """Extract key terms from requirement text."""
         stop_words = {
-            "the", "a", "an", "and", "or", "but", "in", "on", "at", "to", "for",
-            "of", "with", "by", "from", "as", "is", "are", "was", "were", "be",
-            "been", "being", "have", "has", "had", "do", "does", "did", "will",
-            "would", "should", "could", "may", "might", "must", "shall", "can",
-            "need", "want", "like", "please", "ensure", "make", "provide", "give",
+            "the",
+            "a",
+            "an",
+            "and",
+            "or",
+            "but",
+            "in",
+            "on",
+            "at",
+            "to",
+            "for",
+            "of",
+            "with",
+            "by",
+            "from",
+            "as",
+            "is",
+            "are",
+            "was",
+            "were",
+            "be",
+            "been",
+            "being",
+            "have",
+            "has",
+            "had",
+            "do",
+            "does",
+            "did",
+            "will",
+            "would",
+            "should",
+            "could",
+            "may",
+            "might",
+            "must",
+            "shall",
+            "can",
+            "need",
+            "want",
+            "like",
+            "please",
+            "ensure",
+            "make",
+            "provide",
+            "give",
         }
 
         words = re.findall(r"\b\w+\b", text.lower())

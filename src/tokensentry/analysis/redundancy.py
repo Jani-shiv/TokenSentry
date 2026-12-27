@@ -52,14 +52,16 @@ class RedundancyAnalyzer(BaseAnalyzer):
         for text, count in counter.items():
             if count > 1:
                 line_nums = [str(ln) for ln, txt in non_empty if txt == text]
-                findings.append(Finding(
-                    code="DUPLICATE_LINE",
-                    severity=Severity.INFO,
-                    message=f"Identical line appears {count} times",
-                    evidence=text[:160],
-                    suggestion="Consider consolidating duplicate instructions",
-                    location=(int(line_nums[0]), int(line_nums[-1])),
-                ))
+                findings.append(
+                    Finding(
+                        code="DUPLICATE_LINE",
+                        severity=Severity.INFO,
+                        message=f"Identical line appears {count} times",
+                        evidence=text[:160],
+                        suggestion="Consider consolidating duplicate instructions",
+                        location=(int(line_nums[0]), int(line_nums[-1])),
+                    )
+                )
         return findings
 
     def _find_repeated_phrases(self, prompt: str) -> list[Finding]:
@@ -71,32 +73,36 @@ class RedundancyAnalyzer(BaseAnalyzer):
             return findings
 
         # Trigrams (3-word phrases)
-        trigrams = [" ".join(words[i:i+3]) for i in range(len(words) - 2)]
+        trigrams = [" ".join(words[i : i + 3]) for i in range(len(words) - 2)]
         trigram_counts = Counter(trigrams)
 
         for phrase, count in trigram_counts.most_common(10):
             if count > 2 and len(phrase) > 10:
-                findings.append(Finding(
-                    code="REPEATED_PHRASE",
-                    severity=Severity.INFO,
-                    message=f"Three-word phrase repeated {count} times",
-                    evidence=phrase,
-                    suggestion="Consider consolidating repetitive language",
-                ))
+                findings.append(
+                    Finding(
+                        code="REPEATED_PHRASE",
+                        severity=Severity.INFO,
+                        message=f"Three-word phrase repeated {count} times",
+                        evidence=phrase,
+                        suggestion="Consider consolidating repetitive language",
+                    )
+                )
 
         # 4-grams for longer patterns
-        fourgrams = [" ".join(words[i:i+4]) for i in range(len(words) - 3)]
+        fourgrams = [" ".join(words[i : i + 4]) for i in range(len(words) - 3)]
         fourgram_counts = Counter(fourgrams)
 
         for phrase, count in fourgram_counts.most_common(5):
             if count > 2 and len(phrase) > 15:
-                findings.append(Finding(
-                    code="REPEATED_LONG_PHRASE",
-                    severity=Severity.INFO,
-                    message=f"Four-word phrase repeated {count} times",
-                    evidence=phrase,
-                    suggestion="Consider extracting repeated pattern into a reference",
-                ))
+                findings.append(
+                    Finding(
+                        code="REPEATED_LONG_PHRASE",
+                        severity=Severity.INFO,
+                        message=f"Four-word phrase repeated {count} times",
+                        evidence=phrase,
+                        suggestion="Consider extracting repeated pattern into a reference",
+                    )
+                )
 
         return findings
 
@@ -114,17 +120,19 @@ class RedundancyAnalyzer(BaseAnalyzer):
 
         for req_type, reqs in by_type.items():
             for i, req1 in enumerate(reqs):
-                for req2 in reqs[i+1:]:
+                for req2 in reqs[i + 1 :]:
                     similarity = self._text_similarity(req1.text, req2.text)
                     if similarity > 0.8:
-                        findings.append(Finding(
-                            code="DUPLICATE_REQUIREMENT",
-                            severity=Severity.INFO,
-                            message=f"Similar {req_type} requirements detected",
-                            evidence=f"Req 1: {req1.text[:80]} | Req 2: {req2.text[:80]}",
-                            suggestion="Consider consolidating into single requirement",
-                            location=req1.line_range,
-                        ))
+                        findings.append(
+                            Finding(
+                                code="DUPLICATE_REQUIREMENT",
+                                severity=Severity.INFO,
+                                message=f"Similar {req_type} requirements detected",
+                                evidence=f"Req 1: {req1.text[:80]} | Req 2: {req2.text[:80]}",
+                                suggestion="Consider consolidating into single requirement",
+                                location=req1.line_range,
+                            )
+                        )
 
         return findings
 
@@ -135,13 +143,15 @@ class RedundancyAnalyzer(BaseAnalyzer):
         counter = Counter(lit.value for lit in technical_literals)
         for value, count in counter.items():
             if count > 1:
-                findings.append(Finding(
-                    code="REPEATED_LITERAL",
-                    severity=Severity.INFO,
-                    message=f"Technical literal appears {count} times",
-                    evidence=value[:100],
-                    suggestion="Consider defining once and referencing",
-                ))
+                findings.append(
+                    Finding(
+                        code="REPEATED_LITERAL",
+                        severity=Severity.INFO,
+                        message=f"Technical literal appears {count} times",
+                        evidence=value[:100],
+                        suggestion="Consider defining once and referencing",
+                    )
+                )
 
         return findings
 
@@ -154,17 +164,16 @@ class RedundancyAnalyzer(BaseAnalyzer):
             if s1.type == s2.type == "paragraph":
                 similarity = self._text_similarity(s1.content, s2.content)
                 if similarity > 0.7:
-                    findings.append(Finding(
-                        code="SIMILAR_ADJACENT_SECTIONS",
-                        severity=Severity.INFO,
-                        message="Adjacent sections have very similar content",
-                        evidence=(
-                            f"Section {i+1}: {s1.content[:80]} | "
-                            f"Section {i+2}: {s2.content[:80]}"
-                        ),
-                        suggestion="Consider merging similar sections",
-                        location=(s1.start_line, s2.end_line),
-                    ))
+                    findings.append(
+                        Finding(
+                            code="SIMILAR_ADJACENT_SECTIONS",
+                            severity=Severity.INFO,
+                            message="Adjacent sections have very similar content",
+                            evidence=(f"Section {i + 1}: {s1.content[:80]} | Section {i + 2}: {s2.content[:80]}"),
+                            suggestion="Consider merging similar sections",
+                            location=(s1.start_line, s2.end_line),
+                        )
+                    )
 
         return findings
 

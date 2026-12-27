@@ -1,5 +1,6 @@
 class CharacterEstimateTokenizer:
     """Rough character heuristic; never claim this is an exact model token count."""
+
     name = "character-estimate"
     count_kind = "estimate"
 

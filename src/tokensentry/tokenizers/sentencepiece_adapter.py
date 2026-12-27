@@ -47,10 +47,7 @@ class SentencePieceTokenizer(BaseTokenizer):
             try:
                 import sentencepiece as spm
             except ImportError as e:
-                raise ImportError(
-                    "sentencepiece not installed. "
-                    "Install with: pip install tokensentry[sentencepiece]"
-                ) from e
+                raise ImportError("sentencepiece not installed. Install with: pip install tokensentry[sentencepiece]") from e
 
             self._processor = spm.SentencePieceProcessor()
             self._processor.Load(str(self.model_path))

@@ -66,6 +66,7 @@ class SkillComposerSkill(BaseSkill):
             if plan_name == "custom" and custom_steps:
                 # Build custom plan
                 from tokensentry.skills.composer import CompositionPlan, CompositionStep
+
                 plan = CompositionPlan(
                     name="custom",
                     steps=[CompositionStep(**step) for step in custom_steps],

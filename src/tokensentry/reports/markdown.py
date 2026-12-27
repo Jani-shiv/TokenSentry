@@ -44,9 +44,9 @@ class MarkdownExporter:
         if report.sections:
             lines.append("## Sections")
             for section in report.sections:
-                lines.append(f"- **{section.type}** (lines {section.start_line}-{section.end_line})"
-                             f"{f': {section.title}' if section.title else ''}"
-                             f"{f' [{section.language}]' if section.language else ''}")
+                lines.append(
+                    f"- **{section.type}** (lines {section.start_line}-{section.end_line}){f': {section.title}' if section.title else ''}{f' [{section.language}]' if section.language else ''}"
+                )
             lines.append("")
 
         if report.requirements:

@@ -40,11 +40,7 @@ class HuggingFaceTokenizer(BaseTokenizer):
         self.use_fast = use_fast
         self.trust_remote_code = trust_remote_code
         config = get_config()
-        self.local_files_only = (
-            local_files_only
-            if local_files_only is not None
-            else config.hf_offline_mode
-        )
+        self.local_files_only = local_files_only if local_files_only is not None else config.hf_offline_mode
         self._tokenizer = None
 
     def _get_tokenizer(self):
@@ -53,10 +49,7 @@ class HuggingFaceTokenizer(BaseTokenizer):
             try:
                 from transformers import AutoTokenizer
             except ImportError as e:
-                raise ImportError(
-                    "transformers not installed. "
-                    "Install with: pip install tokensentry[huggingface-tokenizer]"
-                ) from e
+                raise ImportError("transformers not installed. Install with: pip install tokensentry[huggingface-tokenizer]") from e
 
             kwargs: dict[str, Any] = {
                 "revision": self.revision,

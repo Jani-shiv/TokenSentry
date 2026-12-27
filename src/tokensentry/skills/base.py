@@ -64,7 +64,7 @@ class SkillRegistry:
 
     def register(self, skill_class: type[BaseSkill]) -> None:
         """Register a skill class."""
-        if not hasattr(skill_class, 'metadata'):
+        if not hasattr(skill_class, "metadata"):
             raise ValueError(f"Skill {skill_class.__name__} missing metadata")
         name = skill_class.metadata.name
         if name in self._skills:

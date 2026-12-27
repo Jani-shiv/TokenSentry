@@ -15,8 +15,7 @@ class ContradictionAnalyzer(BaseAnalyzer):
     description = "Detect conflicting instructions, incompatible constraints, and logical contradictions"
 
     # Contradiction patterns
-    NEGATION_TERMS = ["not", "never", "no", "don't", "must not", "shall not",
-                      "prohibited", "forbidden", "avoid", "exclude"]
+    NEGATION_TERMS = ["not", "never", "no", "don't", "must not", "shall not", "prohibited", "forbidden", "avoid", "exclude"]
     POSITIVE_TERMS = ["must", "shall", "required to", "have to", "should", "ensure"]
 
     def analyze(
@@ -67,14 +66,16 @@ class ContradictionAnalyzer(BaseAnalyzer):
                 overlap = pos_key & neg_key
                 if len(overlap) >= 2:
                     # Check if it's a true contradiction (same action, opposite polarity)
-                    findings.append(Finding(
-                        code="CONTRADICTORY_REQUIREMENTS",
-                        severity=Severity.WARNING,
-                        message="Potential contradiction between positive and negative requirements",
-                        evidence=f"Positive: {pos.text[:100]} | Negative: {neg.text[:100]}",
-                        suggestion="Review conflicting requirements - they may be mutually exclusive",
-                        location=pos.line_range or neg.line_range,
-                    ))
+                    findings.append(
+                        Finding(
+                            code="CONTRADICTORY_REQUIREMENTS",
+                            severity=Severity.WARNING,
+                            message="Potential contradiction between positive and negative requirements",
+                            evidence=f"Positive: {pos.text[:100]} | Negative: {neg.text[:100]}",
+                            suggestion="Review conflicting requirements - they may be mutually exclusive",
+                            location=pos.line_range or neg.line_range,
+                        )
+                    )
 
         return findings
 
@@ -85,7 +86,7 @@ class ContradictionAnalyzer(BaseAnalyzer):
         value_reqs = [r for r in requirements if r.type == "value" and r.exact_value]
 
         for i, req1 in enumerate(value_reqs):
-            for req2 in value_reqs[i+1:]:
+            for req2 in value_reqs[i + 1 :]:
                 if req1.exact_value and req2.exact_value:
                     try:
                         val1 = int(req1.exact_value)
@@ -93,14 +94,16 @@ class ContradictionAnalyzer(BaseAnalyzer):
 
                         # Check for direct min/max conflicts
                         if self._is_min_max_conflict(req1.text, req2.text, val1, val2):
-                            findings.append(Finding(
-                                code="CONFLICTING_VALUE_CONSTRAINTS",
-                                severity=Severity.ERROR,
-                                message=f"Conflicting numeric constraints: {val1} vs {val2}",
-                                evidence=f"Req 1: {req1.text} | Req 2: {req2.text}",
-                                suggestion="Resolve conflicting limits",
-                                location=req1.line_range or req2.line_range,
-                            ))
+                            findings.append(
+                                Finding(
+                                    code="CONFLICTING_VALUE_CONSTRAINTS",
+                                    severity=Severity.ERROR,
+                                    message=f"Conflicting numeric constraints: {val1} vs {val2}",
+                                    evidence=f"Req 1: {req1.text} | Req 2: {req2.text}",
+                                    suggestion="Resolve conflicting limits",
+                                    location=req1.line_range or req2.line_range,
+                                )
+                            )
                     except ValueError:
                         pass
 
@@ -145,18 +148,19 @@ class ContradictionAnalyzer(BaseAnalyzer):
                     formats.add(fmt)
 
         if len(formats) > 1:
-            findings.append(Finding(
-                code="CONFLICTING_FORMATS",
-                severity=Severity.WARNING,
-                message=f"Multiple output formats specified: {', '.join(formats)}",
-                evidence=f"Formats found: {formats}",
-                suggestion="Specify a single primary output format, or clarify if multiple are acceptable",
-            ))
+            findings.append(
+                Finding(
+                    code="CONFLICTING_FORMATS",
+                    severity=Severity.WARNING,
+                    message=f"Multiple output formats specified: {', '.join(formats)}",
+                    evidence=f"Formats found: {formats}",
+                    suggestion="Specify a single primary output format, or clarify if multiple are acceptable",
+                )
+            )
 
         return findings
 
-    def _find_instruction_constraint_conflicts(self, prompt: str,
-                                               requirements: list[Requirement]) -> list[Finding]:
+    def _find_instruction_constraint_conflicts(self, prompt: str, requirements: list[Requirement]) -> list[Finding]:
         """Find conflicts between instructions and constraints."""
         findings: list[Finding] = []
 
@@ -169,13 +173,15 @@ class ContradictionAnalyzer(BaseAnalyzer):
 
         if has_detail and has_brevity:
             # Check if they're actually in conflict
-            findings.append(Finding(
-                code="DETAIL_BREVITY_CONFLICT",
-                severity=Severity.INFO,
-                message="Prompt requests both detail and brevity",
-                evidence="Contains both detail-seeking and length-limiting language",
-                suggestion="Clarify priority: detailed within constraints, or brief overview",
-            ))
+            findings.append(
+                Finding(
+                    code="DETAIL_BREVITY_CONFLICT",
+                    severity=Severity.INFO,
+                    message="Prompt requests both detail and brevity",
+                    evidence="Contains both detail-seeking and length-limiting language",
+                    suggestion="Clarify priority: detailed within constraints, or brief overview",
+                )
+            )
 
         return findings
 
@@ -185,33 +191,30 @@ class ContradictionAnalyzer(BaseAnalyzer):
 
         # "Do X but don't do X" patterns
         contradiction_patterns = [
-            (r"(?:do|perform|execute)\s+(\w+).{0,100}(?:not|never|don't)\s+\1",
-             "action prohibition conflict"),
-            (r"(?:include|add|provide)\s+(\w+).{0,100}(?:exclude|remove|omit)\s+\1",
-             "include/exclude conflict"),
-            (r"(?:must|shall)\s+(\w+).{0,100}(?:must not|shall not)\s+\1",
-             "must/must not conflict"),
+            (r"(?:do|perform|execute)\s+(\w+).{0,100}(?:not|never|don't)\s+\1", "action prohibition conflict"),
+            (r"(?:include|add|provide)\s+(\w+).{0,100}(?:exclude|remove|omit)\s+\1", "include/exclude conflict"),
+            (r"(?:must|shall)\s+(\w+).{0,100}(?:must not|shall not)\s+\1", "must/must not conflict"),
         ]
 
         for pattern, desc in contradiction_patterns:
             for match in re.finditer(pattern, prompt, re.IGNORECASE):
-                line_num = prompt[:match.start()].count("\n") + 1
-                findings.append(Finding(
-                    code="LOGICAL_CONTRADICTION",
-                    severity=Severity.WARNING,
-                    message=f"Logical contradiction detected: {desc}",
-                    evidence=match.group(0)[:200],
-                    suggestion="Review the conflicting instructions",
-                    location=(line_num, line_num),
-                ))
+                line_num = prompt[: match.start()].count("\n") + 1
+                findings.append(
+                    Finding(
+                        code="LOGICAL_CONTRADICTION",
+                        severity=Severity.WARNING,
+                        message=f"Logical contradiction detected: {desc}",
+                        evidence=match.group(0)[:200],
+                        suggestion="Review the conflicting instructions",
+                        location=(line_num, line_num),
+                    )
+                )
 
         return findings
 
     def _normalize_words(self, text: str) -> list[str]:
         """Extract meaningful words from text."""
-        stop = {"the", "a", "an", "and", "or", "to", "for", "of", "in", "on", "with", "by",
-                "use", "using", "you", "your", "must", "shall", "should", "not", "never",
-                "no", "be", "is", "are"}
+        stop = {"the", "a", "an", "and", "or", "to", "for", "of", "in", "on", "with", "by", "use", "using", "you", "your", "must", "shall", "should", "not", "never", "no", "be", "is", "are"}
         words = re.findall(r"\b\w+\b", text.lower())
         return [w for w in words if w not in stop and len(w) > 2]
 

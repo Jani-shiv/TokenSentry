@@ -48,6 +48,7 @@ def load_skills_from_directory(
 
     # Add directory to Python path
     import sys
+
     sys.path.insert(0, str(path.parent))
 
     for module_info in pkgutil.iter_modules([str(path)]):

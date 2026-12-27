@@ -106,10 +106,7 @@ class BenchmarkRunner:
                 requirements_missing=len(validation.missing_lines),
                 requirements_weakened=len(validation.weakened_negatives),
                 literals_total=len(analysis.technical_literals),
-                literals_preserved=len([
-                    lit for lit in analysis.technical_literals
-                    if any(lit.value in optimization.optimized for lit in analysis.technical_literals)
-                ]),
+                literals_preserved=len([lit for lit in analysis.technical_literals if any(lit.value in optimization.optimized for lit in analysis.technical_literals)]),
                 literals_missing=len(validation.missing_lines),
                 quality_scores=analysis.quality_scores,
                 optimization_time_ms=opt_time,
@@ -172,6 +169,7 @@ def run_benchmark(
     # Save to file if requested
     if output_file:
         import json
+
         with open(output_file, "w") as f:
             json.dump(agg.__dict__, f, indent=2, default=str)
 

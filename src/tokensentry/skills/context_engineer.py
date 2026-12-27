@@ -105,23 +105,27 @@ class ContextEngineerSkill(BaseSkill):
             elif section.type == "list":
                 seg_type = "reference"
 
-            segments.append({
-                "id": f"seg_{i}",
-                "type": seg_type,
-                "content": section.content,
-                "source_lines": (section.start_line, section.end_line),
-                "priority": self._calculate_priority(section),
-            })
+            segments.append(
+                {
+                    "id": f"seg_{i}",
+                    "type": seg_type,
+                    "content": section.content,
+                    "source_lines": (section.start_line, section.end_line),
+                    "priority": self._calculate_priority(section),
+                }
+            )
 
         # Add requirements as instruction segments
         for i, req in enumerate(analysis.requirements):
-            segments.append({
-                "id": f"req_{i}",
-                "type": "instruction",
-                "content": req.text,
-                "source_lines": req.line_range,
-                "priority": 10 if req.is_critical else 7,
-            })
+            segments.append(
+                {
+                    "id": f"req_{i}",
+                    "type": "instruction",
+                    "content": req.text,
+                    "source_lines": req.line_range,
+                    "priority": 10 if req.is_critical else 7,
+                }
+            )
 
         return segments
 

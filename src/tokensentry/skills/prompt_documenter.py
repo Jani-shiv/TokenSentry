@@ -97,86 +97,104 @@ class PromptDocumenterSkill(BaseSkill):
         sections = []
 
         # 1. Overview
-        sections.append({
-            "title": "Overview",
-            "content": (
-                f"**Prompt ID:** {analysis.prompt_id}\n"
-                f"**Version:** {version}\n"
-                f"**Author:** {author}\n"
-                f"**Token Count:** {analysis.token_count} ({analysis.tokenizer.count_kind})\n"
-                f"**Tokenizer:** {analysis.tokenizer.name}\n"
-                f"**Quality Score:** {analysis.quality_scores.get('overall', 0):.2f}/1.00"
-            ),
-        })
+        sections.append(
+            {
+                "title": "Overview",
+                "content": (
+                    f"**Prompt ID:** {analysis.prompt_id}\n"
+                    f"**Version:** {version}\n"
+                    f"**Author:** {author}\n"
+                    f"**Token Count:** {analysis.token_count} ({analysis.tokenizer.count_kind})\n"
+                    f"**Tokenizer:** {analysis.tokenizer.name}\n"
+                    f"**Quality Score:** {analysis.quality_scores.get('overall', 0):.2f}/1.00"
+                ),
+            }
+        )
 
         # 2. Purpose
         purpose = self._extract_purpose(analysis)
-        sections.append({
-            "title": "Purpose",
-            "content": purpose or "Purpose not explicitly stated in prompt.",
-        })
+        sections.append(
+            {
+                "title": "Purpose",
+                "content": purpose or "Purpose not explicitly stated in prompt.",
+            }
+        )
 
         # 3. Variables/Parameters
         variables = self._extract_variables(analysis)
         if variables:
             var_content = "\n".join(f"- **{v['name']}**: {v['description']} ({v['type']})" for v in variables)
-            sections.append({
-                "title": "Variables",
-                "content": var_content,
-            })
+            sections.append(
+                {
+                    "title": "Variables",
+                    "content": var_content,
+                }
+            )
 
         # 4. Constraints & Requirements
         constraints = self._format_requirements(analysis.requirements)
         if constraints:
-            sections.append({
-                "title": "Constraints & Requirements",
-                "content": constraints,
-            })
+            sections.append(
+                {
+                    "title": "Constraints & Requirements",
+                    "content": constraints,
+                }
+            )
 
         # 5. Output Format
         output_format = self._extract_output_format(analysis)
         if output_format:
-            sections.append({
-                "title": "Expected Output Format",
-                "content": output_format,
-            })
+            sections.append(
+                {
+                    "title": "Expected Output Format",
+                    "content": output_format,
+                }
+            )
 
         # 6. Examples
         examples = self._format_examples(analysis.sections)
         if examples:
-            sections.append({
-                "title": "Examples",
-                "content": examples,
-            })
+            sections.append(
+                {
+                    "title": "Examples",
+                    "content": examples,
+                }
+            )
 
         # 7. Technical Literals
         literals = self._format_literals(analysis.technical_literals)
         if literals:
-            sections.append({
-                "title": "Technical Literals (Must Preserve)",
-                "content": literals,
-            })
+            sections.append(
+                {
+                    "title": "Technical Literals (Must Preserve)",
+                    "content": literals,
+                }
+            )
 
         # 8. Quality Metrics
         quality = self._format_quality(analysis.quality_scores)
-        sections.append({
-            "title": "Quality Metrics",
-            "content": quality,
-        })
+        sections.append(
+            {
+                "title": "Quality Metrics",
+                "content": quality,
+            }
+        )
 
         # 9. Findings & Warnings
         findings = self._format_findings(analysis.findings)
         if findings:
-            sections.append({
-                "title": "Analysis Findings",
-                "content": findings,
-            })
+            sections.append(
+                {
+                    "title": "Analysis Findings",
+                    "content": findings,
+                }
+            )
 
         return sections
 
     def _extract_purpose(self, analysis) -> str:
         """Extract prompt purpose from first paragraph or role statement."""
-        prompt = analysis.prompt if hasattr(analysis, 'prompt') else ""
+        prompt = analysis.prompt if hasattr(analysis, "prompt") else ""
         lines = [line.strip() for line in prompt.splitlines() if line.strip()]
 
         for line in lines:
@@ -188,9 +206,10 @@ class PromptDocumenterSkill(BaseSkill):
     def _extract_variables(self, analysis) -> list[dict]:
         """Extract variable-like patterns."""
         variables = []
-        prompt = analysis.prompt if hasattr(analysis, 'prompt') else ""
+        prompt = analysis.prompt if hasattr(analysis, "prompt") else ""
 
         import re
+
         # Look for {{variable}}, {variable}, $VARIABLE patterns
         patterns = [
             (r"\{\{(\w+)\}\}", "template"),
@@ -200,11 +219,13 @@ class PromptDocumenterSkill(BaseSkill):
 
         for pattern, var_type in patterns:
             for match in re.finditer(pattern, prompt):
-                variables.append({
-                    "name": match.group(1),
-                    "type": var_type,
-                    "description": f"{var_type.capitalize()} variable",
-                })
+                variables.append(
+                    {
+                        "name": match.group(1),
+                        "type": var_type,
+                        "description": f"{var_type.capitalize()} variable",
+                    }
+                )
 
         return variables
 
@@ -313,7 +334,7 @@ class PromptDocumenterSkill(BaseSkill):
         for section in sections:
             lines.append(f"## {section['title']}")
             lines.append("")
-            lines.append(section['content'])
+            lines.append(section["content"])
             lines.append("")
 
         return "\n".join(lines)

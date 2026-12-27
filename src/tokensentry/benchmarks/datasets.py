@@ -41,7 +41,6 @@ Include practical kubectl commands and explain what each command does. Do not as
         expected_tokens=400,
         tags=["kubernetes", "devops", "explanation"],
     ),
-
     BenchmarkPrompt(
         id="se_002",
         name="REST API Design",
@@ -62,7 +61,6 @@ Provide OpenAPI 3.0 specification in YAML format.""",
         expected_tokens=800,
         tags=["api", "rest", "openapi", "design"],
     ),
-
     BenchmarkPrompt(
         id="se_003",
         name="Database Migration Script",
@@ -81,7 +79,6 @@ Provide both up and down migrations in SQL.""",
         expected_tokens=600,
         tags=["database", "postgresql", "migration", "sql"],
     ),
-
     # DevOps / Infrastructure
     BenchmarkPrompt(
         id="devops_001",
@@ -105,7 +102,6 @@ Provide main.tf, variables.tf, outputs.tf, and module structure.""",
         expected_tokens=1200,
         tags=["terraform", "aws", "infrastructure", "ecs", "vpc"],
     ),
-
     BenchmarkPrompt(
         id="devops_002",
         name="CI/CD Pipeline",
@@ -128,7 +124,6 @@ Provide complete .github/workflows/ci.yml.""",
         expected_tokens=800,
         tags=["github-actions", "ci-cd", "docker", "python"],
     ),
-
     # Security
     BenchmarkPrompt(
         id="sec_001",
@@ -151,7 +146,6 @@ For each category, provide specific testable criteria and tools to use.""",
         expected_tokens=700,
         tags=["security", "audit", "checklist", "compliance"],
     ),
-
     # Data Analysis
     BenchmarkPrompt(
         id="data_001",
@@ -184,7 +178,6 @@ The tables have millions of rows. Provide:
         expected_tokens=900,
         tags=["sql", "postgresql", "optimization", "performance"],
     ),
-
     # AI / Prompt Engineering
     BenchmarkPrompt(
         id="ai_001",
@@ -210,7 +203,6 @@ Now classify: "I can't log in even with the right password" """,
         expected_tokens=300,
         tags=["few-shot", "classification", "nlp"],
     ),
-
     BenchmarkPrompt(
         id="ai_002",
         name="Chain-of-Thought Reasoning",
@@ -224,7 +216,6 @@ Show your reasoning clearly.""",
         expected_tokens=200,
         tags=["chain-of-thought", "reasoning", "math"],
     ),
-
     # Structured Output
     BenchmarkPrompt(
         id="struct_001",
@@ -243,7 +234,6 @@ The schema should include types, required fields, defaults, and descriptions. Ou
         expected_tokens=600,
         tags=["json-schema", "configuration", "validation"],
     ),
-
     # Long Context
     BenchmarkPrompt(
         id="long_001",

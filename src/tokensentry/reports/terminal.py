@@ -21,17 +21,19 @@ class TerminalExporter:
 
     def export_analysis(self, report: AnalysisReport) -> None:
         """Export analysis report to terminal."""
-        self.console.print(Panel.fit(
-            f"[bold]Prompt ID:[/bold] {report.prompt_id}\n"
-            f"[bold]Tokenizer:[/bold] {report.tokenizer.name} ({report.tokenizer.count_kind.value})\n"
-            f"[bold]Exact Count:[/bold] {report.tokenizer.is_exact}\n"
-            f"[bold]Characters:[/bold] {report.stats.characters:,}\n"
-            f"[bold]Words:[/bold] {report.stats.words:,}\n"
-            f"[bold]Lines:[/bold] {report.stats.lines:,}\n"
-            f"[bold]Token Count:[/bold] {report.token_count:,} ({report.tokenizer.count_kind.value})",
-            title="TokenSentry Analysis",
-            border_style="cyan",
-        ))
+        self.console.print(
+            Panel.fit(
+                f"[bold]Prompt ID:[/bold] {report.prompt_id}\n"
+                f"[bold]Tokenizer:[/bold] {report.tokenizer.name} ({report.tokenizer.count_kind.value})\n"
+                f"[bold]Exact Count:[/bold] {report.tokenizer.is_exact}\n"
+                f"[bold]Characters:[/bold] {report.stats.characters:,}\n"
+                f"[bold]Words:[/bold] {report.stats.words:,}\n"
+                f"[bold]Lines:[/bold] {report.stats.lines:,}\n"
+                f"[bold]Token Count:[/bold] {report.token_count:,} ({report.tokenizer.count_kind.value})",
+                title="TokenSentry Analysis",
+                border_style="cyan",
+            )
+        )
 
         if report.quality_scores:
             table = Table(title="Quality Scores", show_header=True, header_style="bold magenta")
@@ -58,8 +60,7 @@ class TerminalExporter:
             table.add_column("Critical", style="red")
             table.add_column("Value", style="green")
             for req in report.requirements:
-                table.add_row(req.type, req.text[:80] + "..." if len(req.text) > 80 else req.text,
-                              "Yes" if req.is_critical else "No", req.exact_value or "-")
+                table.add_row(req.type, req.text[:80] + "..." if len(req.text) > 80 else req.text, "Yes" if req.is_critical else "No", req.exact_value or "-")
             self.console.print(table)
 
         if report.technical_literals:
@@ -83,16 +84,18 @@ class TerminalExporter:
 
     def export_optimization(self, result: OptimizationResult) -> None:
         delta_color = "green" if result.token_delta >= 0 else "red"
-        self.console.print(Panel.fit(
-            f"[bold]Profile:[/bold] {result.profile.value}\n"
-            f"[bold]Tokenizer:[/bold] {result.tokenizer.name}\n"
-            f"[bold]Original Tokens:[/bold] {result.original_token_count:,}\n"
-            f"[bold]Optimized Tokens:[/bold] {result.optimized_token_count:,}\n"
-            f"[bold]Token Delta:[/bold] [{delta_color}]{result.token_delta:+,d} ({result.token_reduction_pct:+.1f}%)[/{delta_color}]\n"
-            f"[bold]Transformations:[/bold] {len(result.transformations)}",
-            title="TokenSentry Optimization",
-            border_style="green" if result.token_delta >= 0 else "yellow",
-        ))
+        self.console.print(
+            Panel.fit(
+                f"[bold]Profile:[/bold] {result.profile.value}\n"
+                f"[bold]Tokenizer:[/bold] {result.tokenizer.name}\n"
+                f"[bold]Original Tokens:[/bold] {result.original_token_count:,}\n"
+                f"[bold]Optimized Tokens:[/bold] {result.optimized_token_count:,}\n"
+                f"[bold]Token Delta:[/bold] [{delta_color}]{result.token_delta:+,d} ({result.token_reduction_pct:+.1f}%)[/{delta_color}]\n"
+                f"[bold]Transformations:[/bold] {len(result.transformations)}",
+                title="TokenSentry Optimization",
+                border_style="green" if result.token_delta >= 0 else "yellow",
+            )
+        )
 
         if result.transformations:
             table = Table(title="Transformations", show_header=True, header_style="bold cyan")
@@ -124,15 +127,17 @@ class TerminalExporter:
         status_color = "green" if report.passed else "red"
         status_text = "PASS" if report.passed else "REVIEW REQUIRED"
 
-        self.console.print(Panel.fit(
-            f"[{status_color}]{status_text}[/{status_color}]\n"
-            f"[bold]Preserved:[/bold] {len(report.preserved_lines)}\n"
-            f"[bold]Missing:[/bold] {len(report.missing_lines)}\n"
-            f"[bold]Modified:[/bold] {len(report.modified_lines)}\n"
-            f"[bold]Weakened:[/bold] {len(report.weakened_negatives)}",
-            title="TokenSentry Validation",
-            border_style="green" if report.passed else "red",
-        ))
+        self.console.print(
+            Panel.fit(
+                f"[{status_color}]{status_text}[/{status_color}]\n"
+                f"[bold]Preserved:[/bold] {len(report.preserved_lines)}\n"
+                f"[bold]Missing:[/bold] {len(report.missing_lines)}\n"
+                f"[bold]Modified:[/bold] {len(report.modified_lines)}\n"
+                f"[bold]Weakened:[/bold] {len(report.weakened_negatives)}",
+                title="TokenSentry Validation",
+                border_style="green" if report.passed else "red",
+            )
+        )
 
         if report.summary:
             table = Table(title="Summary", show_header=True, header_style="bold magenta")

@@ -59,10 +59,7 @@ def validate_prompt(
             preserved_lines.append(check.requirement.text)
 
     # Determine overall pass/fail
-    failed = any(
-        c.status in (PreservationStatus.MISSING, PreservationStatus.WEAKENED)
-        for c in checks
-    )
+    failed = any(c.status in (PreservationStatus.MISSING, PreservationStatus.WEAKENED) for c in checks)
     passed = not failed
 
     # Build summary

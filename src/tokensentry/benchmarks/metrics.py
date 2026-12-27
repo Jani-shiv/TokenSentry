@@ -269,17 +269,13 @@ def format_metrics_summary(agg: AggregateMetrics) -> str:
     if agg.by_profile:
         lines.append("BY PROFILE:")
         for profile, data in agg.by_profile.items():
-            lines.append(f"  {profile}: {data['count']} prompts, "
-                         f"avg reduction {data['avg_reduction']:.1f}%, "
-                         f"avg preservation {data['avg_preservation']:.1f}%")
+            lines.append(f"  {profile}: {data['count']} prompts, avg reduction {data['avg_reduction']:.1f}%, avg preservation {data['avg_preservation']:.1f}%")
 
     if agg.by_category:
         lines.append("")
         lines.append("BY CATEGORY:")
         for cat, data in agg.by_category.items():
-            lines.append(f"  {cat}: {data['count']} prompts, "
-                         f"avg reduction {data['avg_reduction']:.1f}%, "
-                         f"avg preservation {data['avg_preservation']:.1f}%")
+            lines.append(f"  {cat}: {data['count']} prompts, avg reduction {data['avg_reduction']:.1f}%, avg preservation {data['avg_preservation']:.1f}%")
 
     lines.append("=" * 60)
     return "\n".join(lines)

@@ -51,11 +51,7 @@ class AnalyzerRegistry:
         findings: list[Finding] = []
         for analyzer in self._analyzers.values():
             try:
-                findings.extend(
-                    analyzer.analyze(
-                        prompt, sections, requirements, technical_literals
-                    )
-                )
+                findings.extend(analyzer.analyze(prompt, sections, requirements, technical_literals))
             except Exception as e:
                 findings.append(
                     Finding(
