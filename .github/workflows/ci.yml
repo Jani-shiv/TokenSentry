@@ -43,3 +43,5 @@ jobs:
       - uses: actions/dependency-review-action@v5
         with:
           config-file: '.github/dependency-review-config.yml'
+          base-ref: ${{ github.base_ref || 'main' }}
+          head-ref: ${{ github.head_ref || github.sha }}
