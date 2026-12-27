@@ -1,0 +1,18 @@
+name: TokenSentry PR Token Cost
+description: Estimate prompt token cost of files changed in a pull request and comment it
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+    - name: Estimate token cost of changed files
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        files=$(git diff --name-only origin/${{ github.base_ref }}...HEAD)
+        echo "Changed files:"; echo "$files"
+        body=$(python3 .github/actions/token-cost/token_cost.py $files)
+        gh pr comment ${{ github.event.pull_request.number }} --body "### 🪙 TokenSentry — PR token cost (approx)
+        $body"
